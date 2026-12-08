@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Bingo da Ponto Empresarial</title>
+<style>
+:root{--navy:#16324f;--gold:#e0ad45;--bg:#f5f7fa;--ink:#202b38}
+*{box-sizing:border-box}
+body{margin:0;background:linear-gradient(135deg,#f5f7fa,#eaf0f6);font-family:Arial,Helvetica,sans-serif;color:var(--ink);padding:20px}
+main{max-width:760px;margin:auto;background:white;border-radius:22px;overflow:hidden;box-shadow:0 12px 35px #16324f18}
+header{background:var(--navy);color:white;text-align:center;padding:28px 20px}
+header .eyebrow{font-size:12px;letter-spacing:2px;text-transform:uppercase;color:#f4d58b}
+h1{margin:8px 0 10px;font-size:clamp(24px,5vw,34px)}
+header p{margin:0;color:#e8eef5;line-height:1.5}
+.content{padding:22px}
+.progress-wrap{background:#f0f3f7;border-radius:14px;padding:14px 16px;margin-bottom:18px}
+.progress-line{height:10px;background:#d8e0e9;border-radius:99px;overflow:hidden;margin:10px 0 6px}
+.progress{height:100%;width:0;background:var(--gold);transition:width .2s}
+#count{font-weight:bold;color:var(--navy)}
+ul{list-style:none;padding:0;margin:0;display:grid;gap:10px}
+li{border:1px solid #e1e7ee;border-radius:14px;padding:14px;display:flex;gap:13px;align-items:flex-start;transition:.15s}
+li.done{background:#f2faf4;border-color:#a8d7b1}
+input[type=checkbox]{width:22px;height:22px;accent-color:#21864b;flex-shrink:0;margin:1px 0 0;cursor:pointer}
+label{line-height:1.45;cursor:pointer;flex:1}
+li.done label{text-decoration:line-through;color:#61746a}
+footer{text-align:center;padding:0 22px 24px;color:#637080;font-size:13px}
+#win{display:none;background:#fff6d9;border:1px solid #e8c45b;padding:15px;border-radius:14px;text-align:center;font-weight:bold;color:#664b00;margin-top:16px}
+button{border:0;border-radius:10px;background:var(--navy);color:white;padding:11px 16px;font-weight:bold;cursor:pointer;margin-top:14px}
+</style>
+</head>
+<body>
+<main>
+<header>
+<div class="eyebrow">Confraternização</div>
+<h1>🎉 Bingo da Ponto Empresarial</h1>
+<p>Escaneie, participe e divirta-se!<br>Marque cada desafio conforme ele acontecer durante a festa.<br><strong>Quem completar primeiro, avisa a organização! 🏆</strong></p>
+</header>
+<section class="content">
+<div class="progress-wrap">
+<div><span id="count">0 de 11 desafios concluídos</span></div>
+<div class="progress-line"><div class="progress" id="bar"></div></div>
+<div id="hint">Vamos começar? Marque os desafios que você cumprir.</div>
+</div>
+<ul id="tasks"></ul>
+<div id="win">🏆 BINGO! Você completou todos os desafios! Avise a organização!</div>
+<button id="reset" type="button">Reiniciar cartela</button>
+</section>
+<footer>As marcações ficam salvas neste navegador e neste aparelho.</footer>
+</main>
+<script>
+const tasks = [
+"Tirar uma foto com várias pessoas de todos os setores, na mesma foto",
+"Tirar uma foto com a diretoria",
+"Tirar uma foto com alguém que trabalha na Ponto Empresarial há mais de 10 anos",
+"Encontrar alguém usando o mesmo acessório que você",
+"Dançar forró",
+"Pedir música e cantar",
+"Tirar uma foto com a última pessoa que entrou na Contabilidade",
+"Tirar uma foto segurando uma bebida e fazendo um brinde",
+"Tirar uma foto no espaço Instagramável",
+"Conversar com alguém de outro setor com quem você quase nunca conversa",
+"Tirar uma foto fazendo pose engraçada"
+];
+const storageKey='bingo-ponto-empresarial-checks-v1';
+let checked=JSON.parse(localStorage.getItem(storageKey)||'[]');
+const list=document.getElementById('tasks');
+tasks.forEach((task,i)=>{
+ const li=document.createElement('li'); if(checked.includes(i))li.classList.add('done');
+ const cb=document.createElement('input'); cb.type='checkbox'; cb.id='task'+i; cb.checked=checked.includes(i);
+ const label=document.createElement('label'); label.htmlFor=cb.id; label.textContent=(i+1)+'. '+task;
+ cb.addEventListener('change',()=>{if(cb.checked){if(!checked.includes(i))checked.push(i)}else checked=checked.filter(x=>x!==i);localStorage.setItem(storageKey,JSON.stringify(checked));li.classList.toggle('done',cb.checked);update();});
+ li.append(cb,label);list.append(li);
+});
+function update(){const n=checked.length;document.getElementById('count').textContent=n+' de '+tasks.length+' desafios concluídos';document.getElementById('bar').style.width=(n/tasks.length*100)+'%';document.getElementById('win').style.display=n===tasks.length?'block':'none';document.getElementById('hint').textContent=n===tasks.length?'Cartela completa!':'Continue, você está indo muito bem!';}
+document.getElementById('reset').addEventListener('click',()=>{if(confirm('Deseja limpar todas as marcações desta cartela?')){checked=[];localStorage.removeItem(storageKey);document.querySelectorAll('input[type=checkbox]').forEach(cb=>cb.checked=false);document.querySelectorAll('li').forEach(li=>li.classList.remove('done'));update();}});
+update();
+</script>
+</body>
+</html>
